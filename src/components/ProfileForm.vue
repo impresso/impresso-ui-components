@@ -49,7 +49,7 @@
       </div>
       <div class="col">
         <BFormGroup
-          label="Your public institutional webpage URL"
+          label="URL to your public bio on your institutional website"
           label-for="institutional-url"
           :description="v$.institutionalUrl?.$errors[0]?.$message as string"
         >
