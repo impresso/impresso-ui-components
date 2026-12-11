@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/vue3'
-import { action } from '@storybook/addon-actions'
+import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { action } from 'storybook/actions'
 import ChangePlanForm from './ChangePlanForm.vue'
 import type { AvailablePlan, ChangePlanFormProps } from './ChangePlanForm.vue'
 
@@ -136,5 +136,26 @@ export const WithoutShowingAdditionalFields: Story = {
     onChange: action('change'),
     onSubmit: action('submit'),
     currentPlan: 'plan-none',
+  } as ChangePlanFormProps,
+}
+
+export const ExcludeCommonEmailProviders: Story = {
+  args: {
+    inline: false,
+    isLoading: false,
+    availablePlans: [
+      ...AvailablePlans,
+      {
+        name: 'plan-pro',
+        description:
+          'Select to test rejection of common email providers (e.g., gmail.com, yahoo.com)',
+        label: 'Pro User',
+        excludeCommonEmailProviders: true,
+      } as AvailablePlan,
+    ],
+    onChange: action('change'),
+    onSubmit: action('submit'),
+    currentPlan: 'plan-pro',
+    enableAdditionalFields: true,
   } as ChangePlanFormProps,
 }

@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/vue3'
-import { action } from '@storybook/addon-actions'
+import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { action } from 'storybook/actions'
 import ProfileForm from './ProfileForm.vue'
 import type { ProfileFormProps } from './ProfileForm.vue'
 
@@ -84,6 +84,14 @@ export const WithPattern: Story = {
       institutionalUrl: 'https://www.uni.lu',
       pattern: '#ff0000,#ffcc00',
     },
+    onSubmit: action('@submit'),
+  } as ProfileFormProps,
+}
+
+export const ExcludeCommonEmailProviders: Story = {
+  args: {
+    mode: 'create',
+    doesPlanExcludeCommonEmailProviders: true,
     onSubmit: action('@submit'),
   } as ProfileFormProps,
 }

@@ -52,12 +52,15 @@
     <!-- optionally toggle the affiliation field -->
     <div
       style="overflow: hidden"
-      class="toggleHeightFieldsContainer border-top py-0 px-2"
+      class="toggleHeightFieldsContainer py-0 px-2"
       ref="toggleHeightFieldsContainerRef"
     >
       <div
         :class="{
-          enabled: requireAffiliation || requireInstitutionalUrl,
+          enabled:
+            requireAffiliation ||
+            requireInstitutionalUrl ||
+            excludeCommonEmailProviders,
         }"
       >
         <p class="pt-3">Please review and update your information below:</p>
@@ -145,7 +148,7 @@
         </p>
       </div>
     </div>
-    <div class="position-sticky py-3 bottom-0 bg-white w-100">
+    <div :class="submitAreaClasses">
       <slot name="form-errors">
         <Alert type="warning" class="mb-3" role="alert" v-if="v$.$error">
           <div>
@@ -209,6 +212,8 @@ export interface ChangePlanFormProps {
   currentAffiliation?: string
   currentInstitutionalUrl?: string
   submitLabel?: string
+  commonEmailProviders?: string[]
+  submitAreaClasses?: string
 }
 
 export type AvailablePlan = {
@@ -217,6 +222,7 @@ export type AvailablePlan = {
   description: string
   requireAffiliation?: boolean
   requireInstitutionalUrl?: boolean
+  excludeCommonEmailProviders?: boolean
 }
 
 /**
@@ -231,6 +237,17 @@ const props = withDefaults(defineProps<ChangePlanFormProps>(), {
   currentEmail: '',
   availablePlans: () => [],
   submitLabel: 'Confirm Plan Change Request',
+  commonEmailProviders: () => [
+    'gmail.com',
+    'yahoo.com',
+    'hotmail.com',
+    'aol.com',
+    'outlook.com',
+    'icloud.com',
+    'mail.com',
+    'gmx.com',
+  ],
+  submitAreaClasses: 'position-sticky border-top bottom-0 bg-white py-3',
 })
 
 const emit = defineEmits<{
@@ -258,11 +275,19 @@ const requireInstitutionalUrl = computed(() => {
   return !!props.availablePlans.find((d) => d.name === selectedPlan.value)
     ?.requireInstitutionalUrl
 })
+const excludeCommonEmailProviders = computed(() => {
+  return !!props.availablePlans.find((d) => d.name === selectedPlan.value)
+    ?.excludeCommonEmailProviders
+})
 const showAdditionalFields = computed(() => {
   if (!props.enableAdditionalFields) {
     return 0
   }
-  return +requireAffiliation.value + +requireInstitutionalUrl.value
+  return (
+    +requireAffiliation.value +
+    +requireInstitutionalUrl.value +
+    +excludeCommonEmailProviders.value
+  )
 })
 
 const formRules = computed<{
@@ -280,15 +305,34 @@ const formRules = computed<{
       affiliation?: any
       institutionalUrl?: any
     } = {}
+
     if (!props.enableAdditionalFields) {
       return affiliationRules
     }
-    if (requireAffiliation.value || requireInstitutionalUrl.value) {
+    if (
+      requireAffiliation.value ||
+      requireInstitutionalUrl.value ||
+      excludeCommonEmailProviders.value
+    ) {
       affiliationRules.email = {
         required,
         minLength: minLength(4),
         email,
         $autoDirty: true,
+        ...(excludeCommonEmailProviders.value
+          ? {
+              notCommonEmailProvider: helpers.withMessage(
+                'Please use your institutional email address.',
+                (value: string) => {
+                  if (!value || value.length === 0) {
+                    return true
+                  }
+                  const domain = value.split('@')[1]?.toLowerCase()
+                  return !props.commonEmailProviders.includes(domain)
+                }
+              ),
+            }
+          : {}),
       }
     }
     if (requireAffiliation.value) {
@@ -363,7 +407,7 @@ watch(showAdditionalFields, async (newValue: number) => {
       const bbox = el.getBoundingClientRect()
       return sum + bbox.height + 20
     }, 0)
-
+  container.classList.toggle('border-top', newValue > 0)
   container.style.height = newValue > 0 ? `${totalHeight}px` : '0px'
 })
 
