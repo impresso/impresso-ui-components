@@ -192,7 +192,7 @@ const submitForm = async (event: Event) => {
     "submitLabel": "Create Collection",
     "formErrors": "Please correct the errors in the form before submitting:",
     "nameUnique": "Note: You must choose a unique name not already used in your collections.",
-    "noteCollectionLimited": "Please note: Collections are currently limited to 10.000 items.",
-    "note": "If your search returned more results, only the 10.000 most relevant items will be stored."
+    "noteCollectionLimited": "A collection can hold up to 50,000 distinct items.",
+    "note": "If adding these results would exceed the limit, none of them will be added. Narrow your search or select fewer items."
   }
 }</i18n>
